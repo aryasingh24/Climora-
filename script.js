@@ -1,9 +1,12 @@
-
- // ← put your real key here
 const apiKey = "40bf167e966e0c8b7e4604b938da40f1";
 
 document.addEventListener("DOMContentLoaded", () => {
- const drawer = document.getElementById("drawer");
+
+  const drawer = document.getElementById("drawer");
+  const overlay = document.getElementById("overlay");
+  const forecastBtn = document.getElementById("forecastBtn");
+  const closeBtn = document.getElementById("closeBtn");
+
   const forecastList = document.getElementById("forecastList");
   const cityInput = document.getElementById("cityInput");
   const recentSearchesDiv = document.getElementById("recentSearches");
@@ -12,15 +15,26 @@ document.addEventListener("DOMContentLoaded", () => {
   const fahrenheitBtn = document.getElementById("fahrenheitBtn");
 
   let currentTemp = 0;
-
   let currentUnit = localStorage.getItem("weatherUnit") || "C";
   let savedCity = localStorage.getItem("lastCity") || "Belgrade";
-
   let recentCities = JSON.parse(localStorage.getItem("recentCities")) || [];
 
-  highlightActiveButton();
-  renderRecentSearches();
+  // Drawer Open
+  forecastBtn.addEventListener("click", () => {
+    drawer.classList.remove("translate-x-full");
+    overlay.classList.remove("hidden");
+  });
 
+  // Drawer Close
+  closeBtn.addEventListener("click", closeDrawer);
+  overlay.addEventListener("click", closeDrawer);
+
+  function closeDrawer() {
+    drawer.classList.add("translate-x-full");
+    overlay.classList.add("hidden");
+  }
+
+  // Search
   cityInput.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
       getWeather(cityInput.value.trim());
@@ -32,7 +46,6 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   function getWeather(city) {
-
     if (!city) return;
 
     fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`)
@@ -46,12 +59,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         localStorage.setItem("lastCity", data.name);
 
-        // 🔥 Save to recent cities (no duplicates)
         if (!recentCities.includes(data.name)) {
           recentCities.unshift(data.name);
-          if (recentCities.length > 5) {
-            recentCities.pop();
-          }
+          if (recentCities.length > 5) recentCities.pop();
           localStorage.setItem("recentCities", JSON.stringify(recentCities));
         }
 
@@ -63,11 +73,8 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("cityName").innerText = data.name;
         document.getElementById("weatherDesc").innerText =
           data.weather[0].description;
-
-        cityInput.value = "";
       });
 
-    // 🔥 5 DAY FORECAST
     fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&units=metric&appid=${apiKey}`)
       .then(res => res.json())
       .then(data => {
@@ -110,42 +117,19 @@ document.addEventListener("DOMContentLoaded", () => {
       displayTemp + `<sup class='text-3xl'>°${currentUnit}</sup>`;
   }
 
-  function highlightActiveButton() {
-    if (currentUnit === "C") {
-      celsiusBtn.classList.add("bg-white/30");
-      fahrenheitBtn.classList.remove("bg-white/30");
-    } else {
-      fahrenheitBtn.classList.add("bg-white/30");
-      celsiusBtn.classList.remove("bg-white/30");
-    }
-  }
-
   celsiusBtn.addEventListener("click", () => {
     currentUnit = "C";
     localStorage.setItem("weatherUnit", "C");
     updateTemperature();
-    highlightActiveButton();
   });
 
   fahrenheitBtn.addEventListener("click", () => {
     currentUnit = "F";
     localStorage.setItem("weatherUnit", "F");
     updateTemperature();
-    highlightActiveButton();
-  });  
-  
-  window.openDrawer = function () {
-    drawer.style.right = "0";
-    rightContent.style.display = "none";
-  };
-
-  window.closeDrawer = function () {
-    drawer.style.right = "-400px";
-    rightContent.style.display = "block";
-  };
+  });
 
   window.getWeather = getWeather;
 
   getWeather(savedCity);
-
 });
