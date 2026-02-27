@@ -73,7 +73,22 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("cityName").innerText = data.name;
         document.getElementById("weatherDesc").innerText =
           data.weather[0].description;
+
+
+      document.getElementById("clouds").innerText =
+        data.clouds.all + "%";
+
+      document.getElementById("humidity").innerText =
+        data.main.humidity + "%";
+
+      document.getElementById("wind").innerText =
+        Math.round(data.wind.speed * 3.6) + " km/h";
+
+    })
+    .catch(error => {
+      console.error("Error fetching weather:", error);
       });
+    
 
     fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&units=metric&appid=${apiKey}`)
       .then(res => res.json())
